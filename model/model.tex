@@ -1,0 +1,153 @@
+% !TEX program = xelatex
+\documentclass[11pt]{ctexart}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\geometry{a4paper, margin=2.5cm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+
+\newtheorem{proposition}{命题}
+\newtheorem{definition}{定义}
+\newtheorem{assumption}{假设}
+
+\title{\textbf{基于能力空间的职业配置模型}\\ \large 模型说明文档}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{引言}
+
+本文档描述一个基于能力空间的局部均衡配置模型。模型回答三个递进的问题：人工智能技术能力进步导致哪些职业岗位减少；被释放的劳动者向哪些岗位再配置；以及在再配置竞争中哪些劳动者最终获得这些岗位。
+
+\section{环境}
+
+\paragraph{能力空间.}
+采用 OECD 人工智能能力指标框架，将每种职业 $i \in \{1, \dots, n\}$ 表征为九维能力需求向量 $v_i \in \mathbb{R}^9_+$。前六维为认知能力（语言、社会互动、问题解决、创造力、元认知、知识记忆），后三维为体力能力（视觉、操作、机器人智能）。人工智能体在同一空间中具有能力向量 $c \in \mathbb{R}^9_+$。由此，技术与职业的关系转化为同一向量空间中两个向量的比较。
+
+\paragraph{职业属性.}
+每种职业 $i$ 具有外生就业规模 $N_i \in \mathbb{R}_+$、基准工资 $w_i^0 \in \mathbb{R}_+$，以及准入屏障 $B_i \in [0,1]$，后者刻画人工智能系统接入该职业实际工作环境的受限程度。
+
+\paragraph{技能代理.}
+假设劳动者技能与其职业的能力需求一致，即职业 $i$ 的劳动者技能向量为 $v_i$。该假设对应配置文献中的完美分选（perfect sorting）稳态。
+
+\section{技术}
+
+\paragraph{有效能力.}
+人工智能对劳动者的协助不折减：资格判定中取 $\tilde{c}_j = c$。理由是劳动者自身持有其工作环境的系统权限，人工智能的接入限制不削弱"劳动者+人工智能"的联合能力。准入屏障 $B_j$ 改在配置阶段生效：$B_j = 1$ 的职业豁免在职者被挤占（见劳动力市场一节）。
+
+\paragraph{技术可交付率.}
+定义职业 $i$ 的技术可交付率 $L_i(c) \in [0,1]$ 为人工智能可独立完成的工作份额。以当前人工智能能力 $c_0$ 为基准，记初始能力缺口
+\begin{equation}
+g_i^0 = \max\big( v_i - c_0,\ 0 \big) \quad \text{（逐分量）}, \qquad S_i = \sum_k g_{ik}^0 .
+\end{equation}
+能力向量 $c$ 相对 $c_0$ 的覆盖进程定义为已补缺口占初始缺口的比例：
+\begin{equation}
+\kappa_i(c) =
+\begin{cases}
+\dfrac{ \sum_k \min\big( \max(c_k - c_{0k},\, 0),\ g_{ik}^0 \big) }{ S_i }, & S_i > 0, \\[10pt]
+1, & S_i = 0.
+\end{cases}
+\end{equation}
+技术可交付率由基线实测值 $L_i^0$（Balam 任务级评估）经覆盖进程桥接：
+\begin{equation}
+L_i(c) = L_i^0 + \big(1 - L_i^0\big)\,\kappa_i(c).
+\end{equation}
+该构造满足：$c = c_0$ 时 $L_i = L_i^0$（锚定实测）；$\kappa_i = 1$（人工智能在全部维度覆盖职业需求）时 $L_i = 1$（完全可交付，公理）；介于两者之间按覆盖进程线性插值。
+
+\paragraph{岗位减少.}
+以现状就业为基准（$c_0$ 处岗位不减少），技术引致的岗位减少量为
+\begin{equation}
+E_i(c) = \kappa_i(c) \cdot N_i .
+\end{equation}
+即岗位消灭由覆盖进程驱动：$c_0$ 处为零，全覆盖时该职业岗位全部消灭。需要强调，$L_i$ 为技术可交付率，而非实际自动化率；实际替代程度还取决于采用决策与制度因素，超出本模型范围。
+
+\section{劳动力市场}
+
+\paragraph{资格约束.}
+劳动者 $i$ 能够胜任职业 $j$，当且仅当劳动者与人工智能的联合能力在全部维度上满足该职业的需求：
+\begin{equation}
+e_{ij}(c) = \mathbb{1}\Big\{ \max\big( v_i, c \big) \succeq v_j \Big\} \quad \text{（逐分量）}.
+\end{equation}
+该约束为硬约束：任一维度不满足即丧失资格，不可由其他维度的优势弥补。
+
+\paragraph{稀缺性.}
+能力维度 $k$ 对职业 $j$ 的供给份额定义为
+\begin{equation}
+\sigma_{jk}(c) = \frac{ \sum_i N_i \, \mathbb{1}\{ \max(v_{ik}, c_k) \ge v_{jk} \} }{ \sum_i N_i },
+\end{equation}
+即经济中能够以不低于职业 $j$ 要求水平供给维度 $k$ 的劳动者就业占比。稀缺权重为 $\rho_{jk} = 1 - \sigma_{jk}$。
+
+\paragraph{配置机制.}
+假设雇主按稀缺加权能力对求职者排序。劳动者 $i$ 在职业 $j$ 的得分为
+\begin{equation}
+s_{ij}(c) = \sum_{k} \max\big( v_{ik}, c_k \big) \cdot \omega_{jk} \cdot \rho_{jk}(c),
+\qquad
+\omega_{jk} = \frac{v_{jk}}{\sum_{k'} v_{jk'}}.
+\end{equation}
+岗位配置给得分最高者；在职者 $j$ 仅当存在挑战者 $i$ 满足 $s_{ij} > s_{jj}$ 时被替代。准入屏障 $B_j = 1$ 的职业豁免此挤占（制度性准入保护）。
+
+\paragraph{流动规则.}
+失业劳动者向满足资格约束且工资最高的职业求职；在职劳动者仅向更高工资的职业流动。
+
+\paragraph{工资调整.}
+工资按如下规则调整：当职业存在未填补空位且存在合格求职者时上升；当合格求职者数量超过岗位数时下降。
+
+\section{均衡}
+
+\paragraph{闭链规则.}
+任何腾空岗位的配置变动，仅当空出的岗位能被失业者即时回填时方可发生。
+
+\begin{definition}[稳态]
+稳态配置 $(h^*, p^*, w^*)$ 满足：
+\begin{itemize}[nosep]
+\item[\textnormal{(i)}] 出清条件：$h_i^* = N_i - E_i$ 对所有 $i$ 成立；
+\item[\textnormal{(ii)}] 无进一步有利配置变动；
+\item[\textnormal{(iii)}] 总量守恒：$\sum_i p_i^* = \sum_i E_i$。
+\end{itemize}
+\end{definition}
+
+\begin{proposition}[存量守恒恒等式]
+在岗位不消灭、不空置且任何配置变动即时回填的规则下，
+\begin{equation}
+\sum_i p_i = \sum_i E_i(c).
+\end{equation}
+即非就业存量恒等于技术引致的岗位减少量。
+\end{proposition}
+
+\paragraph{注.}
+该命题为会计恒等式，由模型的构造规则保证，不构成独立的经验命题。其作用在于将技术决定的总量效应与竞争决定的分配效应相分离。
+
+\paragraph{存在性.}
+在闭链规则下，总就业保持不变，配置变动使系统单调逼近锦标赛均衡，故稳态在有限轮调整内达到。
+
+\section{假设讨论}
+
+\begin{assumption}[技能代理]
+以职业需求向量代理劳动者技能，对应完美分选稳态。技能向量锚定于劳动者的职业来源（origin），不随再配置改变：竞标、资格与稀缺供给均以来源职业能力计。该假设在体力维度上偏严，因为职业需求不反映劳动者在岗位需求之外的实际能力。
+\end{assumption}
+
+\begin{assumption}[技术口径]
+$L_i$ 为技术可交付率，实际自动化程度还取决于采用与制度因素。
+\end{assumption}
+
+\begin{assumption}[线性覆盖桥接]
+基线实测 $L_i^0$ 与全覆盖公理 $L_i = 1$ 之间按覆盖进程 $\kappa_i$ 线性插值。现有截面数据不含中间自动化水平的观测（基线 $L_i^0$ 的最大值约为 $0.65$），该路径为显式假设而非数据拟合；其检验有待人工智能能力演化的时序数据。
+\end{assumption}
+
+\begin{assumption}[局部均衡]
+模型仅刻画劳动市场的配置边际，产品需求外生，不内生产生新岗位。
+\end{assumption}
+
+\begin{assumption}[无岗位创造]
+岗位总量单调不增，技术进步不创造新职业。该假设驱动模型关于长期结果的结论，其放松留待后续研究。
+\end{assumption}
+
+\begin{assumption}[能力可比性]
+九个能力维度在同一标度上可比且可加。该构造继承自 OECD 指标体系，意味着模型测度能力强度而非领域内容。
+\end{assumption}
+
+\end{document}

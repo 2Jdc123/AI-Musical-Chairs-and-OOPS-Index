@@ -1,0 +1,150 @@
+# AI Musical Chairs: a labor market engine
+
+**一个零自由参数的劳动力市场引擎，模拟 AI 冲击在劳动力市场上的连锁反应。**
+
+**作者**：姜睿曦 (Ruixi Jiang)、宋椿泥 (Chunni Song)
+
+[English README](README.md)
+
+---
+
+本项目将劳动力市场建模为一场抢椅子游戏：当 AI 进步，椅子消失，
+所有人重新争抢剩下的椅子。AI 冲击消灭岗位，被释放的劳动者竞标幸存的职位，
+工资不断调整直至市场出清，而每一次连锁移动都必须以有人坐下收尾。
+
+![看板全景：403 个职业，面积=实时岗位数，颜色=工资](assets/dashboard.png)
+
+## 模型做什么
+
+引擎回答三个层层递进的问题：
+
+1. **岗位减少** —— 随着 AI 能力 `c` 的进步，哪些职业失去岗位
+   （覆盖进程 `κ_i(c)`，岗位减少量 `E_i = κ_i(c) · N_i`）
+2. **再配置** —— 被释放的劳动者流向何处，能填补哪些空缺
+3. **竞争** —— 当在职者与挑战者竞标时，谁最终赢得幸存的椅子
+
+模型**零自由参数**——只有条件（逻辑规则）与计算量（由数据导出）。
+职业存在于九维能力空间（OECD 框架）中，AI 是同一空间中的向量。
+
+**模型说明文档：[MODEL.zh-CN.md](model/MODEL.zh-CN.md)（中文）· [MODEL.md](model/MODEL.md)（English）· LaTeX 源文件：`model.tex` / `model_en.tex`**
+
+## 看板
+
+探索模型的交互式仪器——403 职业树图、能力调节、失业注入，以及一个把市场
+演化播报为"硅基生命接管"的新闻滚动条（配有专属配乐）：
+
+- 面积=实时岗位数，颜色=工资，按 ISCO 大行业分区
+- 九维 AI 能力调节；每次调整都在上次状态之上继续演化
+- 按职业注入失业率，并反解出"造成该失业所需的 AI 能力"
+- 职业面板：能力雷达图（职业要求 / 在职+AI / AI）、岗位与薪资历史、来源构成
+- 会话数据导出（JSON）
+
+![职业面板与能力雷达图](assets/panel.png)
+
+![冲击传导：人员流动、工资下跌、来源流入](assets/action.png)
+
+```bash
+cd docs
+python -m http.server 8765
+# 打开 http://127.0.0.1:8765/index.html
+```
+
+看板同时部署于 GitHub Pages（链接见仓库主页顶部）。
+
+## 思考：AI 不只是替代职业，它在民主化
+
+凡被 AI 覆盖的能力维度，都不再稀缺。模型把这一点写进了规则：劳动者的有效
+能力是 `max(人, AI)`——AI 抬高所有人的地板；而每个维度的稀缺权重随 AI 供给
+的增加而下降。"少数人会做"曾经带来的溢价，正一个维度一个维度地蒸发。
+
+剩下的劳动力市场里，人类的竞争不再基于"你会什么"，而是基于"AI 还不会什么"。
+技能稀有度不是被缓慢稀释的——它是被逐岗搏杀的，而且搏杀在数据中清晰可见：
+工资在动，在职者在被挤占，每一把椅子的来源都在易主。
+
+本仓库就是观察这场搏杀的仪器。
+
+## 展望
+
+本项目的长期目标，是建立一个面向 AI 技术持续民主化时代的动态劳动力市场模型。
+当前的看板刻意保留了娱乐属性——它是建立直觉的仪器。随着分析工作深入
+（见 [oops/](oops/OOPS.zh-CN.md)），我们将在同一引擎之上专门设计专业度更强的
+数据分析看板。
+
+## 快速开始（引擎）
+
+```bash
+python engine/test_engine.py   # 验证套件：守恒、资格、持续状态、事件流
+```
+
+```python
+from engine import Engine
+
+eng = Engine()
+state = eng.init_state(eng.C0)                       # 持续演化的市场状态
+eng.apply_shock(state, {eng.codes.index('2512'): 0.30})  # ISCO 2512（程序员）30% 冲击
+history = eng.step(state)                            # 演化至稳态，逐轮快照
+state['pool']    # 失业池（按来源职业）
+state['comp']    # 各职业在岗者的来源构成
+```
+
+市场状态是持续的：每次 `apply_shock` / `apply_c` 都在上次状态之上演化
+（工资、在岗、失业池、来源构成都保留），连续冲击会复利式叠加。
+JavaScript 镜像（`docs/engine.js`）与 Python 引擎逐位一致（对拍脚本 `docs/parity.js`）。
+
+## 架构：引擎与看板互通
+
+看板与引擎完全互通：浏览器中运行的是 Python 引擎的 JavaScript 镜像，经逐位
+对拍验证一致（`docs/parity.js`）。两侧共享稳定的 API 契约（见各引擎文件头部
+注释），因此引擎、看板、文档、数据都可以独立更新——对拍套件与 28 项测试
+负责维护各部分之间的一致性。
+
+## 仓库内容
+
+- `docs/` —— 交互式看板
+- `engine/` —— 模拟引擎（`engine.py`，规则 R1–R9）、验证套件（`test_engine.py`）、`export_data.py`（从数据档案重新生成 `docs/occupations.json` 与 `docs/l3base.json`）
+- `model/` —— 模型说明文档：`MODEL.zh-CN.md` / `MODEL.md`（渲染版），`model.tex` / `model_en.tex`（论文源文件）
+- `data/` —— `ISCO08_research_table.csv`（职业层输入）、`bidirectional_engine.pkl`（能力需求、就业、Balam 基线 L3）、`adi_*.csv`（ADI《Delegation Divide》就业估计）
+- `crosswalk/` —— BALAM 职业分类转换表构建（O*NET ↔ ISCO-08）
+- `oops/` —— OOPS 指数方法论文档（[OOPS.zh-CN.md](oops/OOPS.zh-CN.md) · [OOPS.md](oops/OOPS.md)）
+- `assets/` —— README 使用的看板演示图
+
+## 数据来源
+
+- **能力框架与 AI 暴露度** —— OECD（2026）[1]
+- **职业分类** —— ILO ISCO-08（2012）[2]
+- **O*NET 转换表** —— O*NET Center（2019）[3]
+- **ISCO ↔ SOC 转换表** —— 美国 BLS，经世界银行复现包（2025）获取 [4]
+- **就业估计与基线 L3** —— Balam Labs，ADI（2026）[5]
+- **工资** —— 美国 BLS OEWS（2024 年 5 月）[6]
+
+每当任一来源更新，我们将重新运行模型并重新发布；每次数据刷新以版本化
+GitHub Release 发布，对应一个可复现的数据快照。
+
+## 参考文献
+
+1. OECD. *The OECD AI Exposure Measure: Mapping the OECD AI Capability Indicators to Occupations*. OECD Publishing, 2026. https://www.oecd.org/en/about/projects/artificial-intelligence-and-future-of-skills.html
+2. ILO. *International Standard Classification of Occupations 2008 (ISCO-08): Structure, Group Definitions and Correspondence Tables*. International Labour Office, Geneva, 2012.
+3. O*NET Center. *O*NET-SOC 2010 to O*NET-SOC 2019 Crosswalk*. National Center for O*NET Development, 2019.
+4. U.S. Bureau of Labor Statistics. *Crosswalk between the International Standard Classification of Occupations (ISCO-08) and the 2010 Standard Occupational Classification (SOC)*（`ISCO_SOC_Crosswalk.xls`），经世界银行复现包《The Exposure of Workers to Artificial Intelligence in Low- and Middle-Income Countries》（2025）获取。
+5. Balam Labs. *The Delegation Divide: An Open Index of AI-Agent Delegability across Occupations and Countries*（ADI），2026。底层文件：`salidas/indice_isco_detalle.csv`（字段 `empleo_mundial`）。
+6. U.S. Bureau of Labor Statistics. *Occupational Employment and Wage Statistics (OEWS)*，2024 年 5 月，平均年薪。
+7. U.S. Bureau of Labor Statistics. *Census of Fatal Occupational Injuries (CFOI)*，2024（2026 年 2 月发布）。
+8. Bruls, M., Huizing, K., & van Wijk, J. J. "Squarified Treemaps." *Proceedings of the Joint Eurographics and IEEE TCVG Symposium on Visualization*, 33–42, 2000.（看板布局算法。）
+
+## 引用
+
+如果您在研究中使用了本引擎、看板或数据，请引用：
+
+```bibtex
+@misc{jiang2026aimusicalchairs,
+  title  = {AI Musical Chairs: a labor market engine},
+  author = {Jiang, Ruixi and Song, Chunni},
+  year   = {2026},
+  note   = {Working paper and software},
+  url    = {https://github.com/2Jdc123/AI-Musical-Chairs-and-OOPS-Index}
+}
+```
+
+## 许可证
+
+MIT（代码）。数据文件保留其原始来源的许可条款。

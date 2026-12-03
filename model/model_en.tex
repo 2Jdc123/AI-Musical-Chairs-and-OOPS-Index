@@ -1,0 +1,149 @@
+\documentclass[11pt]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage[margin=2.5cm]{geometry}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+
+\title{\textbf{A Capability-Based Assignment Model\\of Occupational Reallocation}\\ \large Model Documentation}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+This document describes a partial-equilibrium assignment model based on a capability space. The model addresses three sequential questions: which occupational positions are reduced by advances in artificial intelligence (AI) capability; to which positions the displaced workers reallocate; and which workers ultimately obtain these positions in the reallocation competition.
+
+\section{Environment}
+
+\paragraph{Capability space.}
+Following the OECD AI Capability Indicators framework, each occupation $i \in \{1, \dots, n\}$ is represented by a nine-dimensional capability requirement vector $v_i \in \mathbb{R}^9_+$. The first six dimensions are cognitive (language, social interaction, problem solving, creativity, metacognition, and knowledge--learning--memory); the last three are physical (vision, manipulation, and robotic intelligence). The AI technology is represented by a capability vector $c \in \mathbb{R}^9_+$ in the same space, so that the relationship between technology and occupations reduces to a comparison of two vectors in a common space.
+
+\paragraph{Occupation attributes.}
+Each occupation $i$ has an exogenous employment level $N_i \in \mathbb{R}_+$, a base wage $w_i^0 \in \mathbb{R}_+$, and an access barrier $B_i \in [0,1]$, which measures the extent to which AI systems are restricted from accessing the actual work environment of that occupation.
+
+\paragraph{Skill proxy.}
+We assume that a worker's skills coincide with the capability requirements of their occupation, so that the skill vector of a worker in occupation $i$ is $v_i$. This corresponds to a perfect-sorting steady state in the assignment literature.
+
+\section{Technology}
+
+\paragraph{Effective capability.}
+AI assistance is not discounted by the access barrier: eligibility uses $\tilde{c}_j = c$. The rationale is that the worker already holds access to their own work environment, so AI's access restrictions do not weaken the joint worker--AI capability. The access barrier $B_j$ instead operates at the assignment stage: occupations with $B_j = 1$ are exempt from incumbents being displaced (see the labor market section).
+
+\paragraph{Technical delegability.}
+Define the technical delegability of occupation $i$ as the share of work that AI can perform independently, $L_i(c) \in [0,1]$. Taking the current AI capability $c_0$ as the baseline, define the initial capability gap
+\begin{equation}
+g_i^0 = \max\big( v_i - c_0,\ 0 \big) \quad \text{(componentwise)}, \qquad S_i = \sum_k g_{ik}^0 .
+\end{equation}
+The coverage progress of a capability vector $c$ relative to $c_0$ is the share of the initial gap that has been closed:
+\begin{equation}
+\kappa_i(c) =
+\begin{cases}
+\dfrac{ \sum_k \min\big( \max(c_k - c_{0k},\, 0),\ g_{ik}^0 \big) }{ S_i }, & S_i > 0, \\[10pt]
+1, & S_i = 0.
+\end{cases}
+\end{equation}
+Technical delegability is bridged from the measured baseline $L_i^0$ (Balam's task-level assessment) via the coverage progress:
+\begin{equation}
+L_i(c) = L_i^0 + \big(1 - L_i^0\big)\,\kappa_i(c).
+\end{equation}
+This construction satisfies: $L_i = L_i^0$ at $c = c_0$ (anchored to measurement); $L_i = 1$ when $\kappa_i = 1$ (AI covers the occupation's requirements in all dimensions; an axiom); and linear interpolation in the coverage progress between the two.
+
+\paragraph{Position destruction.}
+Taking current employment as the benchmark (no positions are destroyed at $c_0$), the technology-induced reduction in positions is
+\begin{equation}
+E_i(c) = \kappa_i(c) \cdot N_i .
+\end{equation}
+That is, position destruction is driven by the coverage progress: zero at $c_0$, and complete for an occupation at full coverage. We emphasize that $L_i$ is a measure of technical delegability, not of realized automation; the realized extent of substitution also depends on adoption decisions and institutional factors, which lie outside the model.
+
+\section{Labor Market}
+
+\paragraph{Eligibility.}
+A worker $i$ is qualified for occupation $j$ if and only if the joint capability of the worker and AI meets the occupation's requirements in all dimensions:
+\begin{equation}
+e_{ij}(c) = \mathbb{1}\Big\{ \max\big( v_i, c \big) \succeq v_j \Big\} \quad \text{(componentwise)}.
+\end{equation}
+This is a hard constraint: failure in any single dimension disqualifies the worker, and cannot be compensated by strength in other dimensions.
+
+\paragraph{Scarcity.}
+The supply share of capability dimension $k$ for occupation $j$ is
+\begin{equation}
+\sigma_{jk}(c) = \frac{ \sum_i N_i \, \mathbb{1}\{ \max(v_{ik}, c_k) \ge v_{jk} \} }{ \sum_i N_i },
+\end{equation}
+the employment share of workers able to supply dimension $k$ at no less than the level required by occupation $j$. The scarcity weight is $\rho_{jk} = 1 - \sigma_{jk}$.
+
+\paragraph{Assignment mechanism.}
+Employers rank applicants by scarcity-weighted capability. The score of worker $i$ in occupation $j$ is
+\begin{equation}
+s_{ij}(c) = \sum_{k} \max\big( v_{ik}, c_k \big) \cdot \omega_{jk} \cdot \rho_{jk}(c),
+\qquad
+\omega_{jk} = \frac{v_{jk}}{\sum_{k'} v_{jk'}}.
+\end{equation}
+A position is assigned to the highest-scoring applicant; an incumbent $j$ is displaced only if a challenger $i$ satisfies $s_{ij} > s_{jj}$. Occupations with access barrier $B_j = 1$ are exempt from displacement (institutional access protection).
+
+\paragraph{Mobility rules.}
+Unemployed workers apply to the highest-wage occupation for which they are eligible; employed workers move only to higher-wage occupations.
+
+\paragraph{Wage adjustment.}
+Wages adjust as follows: they rise when an occupation has unfilled vacancies and eligible applicants exist, and fall when the number of eligible applicants exceeds the number of positions.
+
+\section{Equilibrium}
+
+\paragraph{Closed-chain rule.}
+Any reallocation that vacates a position is permitted only if the vacated position can be refilled by an unemployed worker in the same round.
+
+\begin{definition}[Steady state]
+A steady-state allocation $(h^*, p^*, w^*)$ satisfies:
+\begin{itemize}
+\item[\textnormal{(i)}] market clearing: $h_i^* = N_i - E_i$ for all $i$;
+\item[\textnormal{(ii)}] no further beneficial reallocation;
+\item[\textnormal{(iii)}] aggregate conservation: $\sum_i p_i^* = \sum_i E_i$.
+\end{itemize}
+\end{definition}
+
+\begin{proposition}[Stock conservation identity]
+Under the rules that positions are neither destroyed nor left vacant and that every reallocation is immediately refilled,
+\begin{equation}
+\sum_i p_i = \sum_i E_i(c),
+\end{equation}
+so that the non-employment stock equals the technology-induced reduction in positions.
+\end{proposition}
+
+\paragraph{Remark.}
+This proposition is an accounting identity guaranteed by the model's construction, not an independent empirical statement. Its role is to separate the technology-determined aggregate effect from the competition-determined distributional effect.
+
+\paragraph{Existence.}
+Under the closed-chain rule, total employment is preserved and each reallocation moves the system monotonically toward the tournament equilibrium, so a steady state is reached in finitely many rounds.
+
+\section{Discussion of Assumptions}
+
+\begin{assumption}[Skill proxy]
+Worker skills are proxied by occupational requirements, corresponding to a perfect-sorting steady state. The skill vector is anchored to the worker's occupation of origin and does not change with reallocation: bidding, eligibility, and scarcity supply are all computed from the origin-occupation capability. The assumption is restrictive on physical dimensions, since occupational requirements do not capture workers' actual abilities beyond those required by their jobs.
+\end{assumption}
+
+\begin{assumption}[Technical scope]
+$L_i$ measures technical delegability; realized automation further depends on adoption and institutional factors.
+\end{assumption}
+
+\begin{assumption}[Linear coverage bridge]
+Between the measured baseline $L_i^0$ and the full-coverage axiom $L_i = 1$, delegability is interpolated linearly in the coverage progress $\kappa_i$. The available cross-section contains no observations at intermediate automation levels (the maximum baseline $L_i^0$ is about $0.65$), so this path is an explicit assumption rather than a fitted relationship; testing it requires time-series data on evolving AI capability.
+\end{assumption}
+
+\begin{assumption}[Partial equilibrium]
+The model characterizes only the reallocation margin of the labor market; product demand is exogenous and no new positions are created.
+\end{assumption}
+
+\begin{assumption}[No job creation]
+The total number of positions is non-increasing; technological progress creates no new occupations. This assumption drives the model's strong long-run conclusions; relaxing it is left for future work.
+\end{assumption}
+
+\begin{assumption}[Capability comparability]
+The nine capability dimensions are comparable and additive on a common scale. This construction is inherited from the OECD indicator framework and implies that the model measures capability intensity rather than domain content.
+\end{assumption}
+
+\end{document}

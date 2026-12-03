@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>市场演化</title>
+<link rel="stylesheet" href="style.css?v=22">
+</head>
+<body>
+<canvas id="cv"></canvas>
+<video id="bgm1v" src="bgm1.m4a" preload="auto" style="display:none"></video>
+<video id="bgm2v" src="bgm2.mp4" preload="auto" style="display:none"></video>
+<div id="pool">0.00M</div>
+<div id="jobs">0.0M</div>
+<div id="ticker"><div id="tickerTrack"></div></div>
+<div id="tip"></div>
+<div id="picker">
+  <div id="glist"></div>
+  <div id="olist"></div>
+  <div id="injbox">
+    <div id="injlist"></div>
+  </div>
+</div>
+<div id="pop">
+  <div id="popHead">
+    <span id="popTitle"></span>
+    <span id="popClose">✕</span>
+  </div>
+  <div class="ch-label" id="reqLabel"></div>
+  <canvas id="radar"></canvas>
+  <div id="radarLegend"></div>
+  <div id="popInj"></div>
+  <div class="ch-label" id="chJobsLabel"></div>
+  <canvas id="chJobs" class="chart"></canvas>
+  <div class="ch-label" id="chWageLabel"></div>
+  <canvas id="chWage" class="chart"></canvas>
+  <div id="popEvents"></div>
+  <div class="ch-label" id="compLabel"></div>
+  <div id="compList"></div>
+</div>
+<div id="end">
+  <div id="endText"></div>
+  <div id="endNote"></div>
+  <div id="endStage"><div id="endRecap"></div></div>
+  <button id="endReset">↺</button>
+  <button id="endExport">⬇</button>
+</div>
+<div id="rail">
+  <div id="sliders"></div>
+  <div id="btns">
+    <button id="exportBtn" title="Export data">⬇</button>
+    <button id="bgmBtn" title="音乐">🔊</button>
+    <button id="modeBtn" title="检索">🔍</button>
+    <button id="langBtn" title="Language">中</button>
+    <button id="resetBtn" title="Reset">↺</button>
+  </div>
+</div>
+<script>
+window.onerror = function(m, s, l, c) {
+  document.getElementById('pool').textContent = 'ERR: ' + m + ' @' + (s||'').split('/').pop() + ':' + l;
+};
+window.onunhandledrejection = function(e) {
+  document.getElementById('pool').textContent = 'REJ: ' + (e.reason && e.reason.message || e.reason);
+};
+</script>
+<script src="engine.js?v=22"></script>
+<script src="app.js?v=22"></script>
+</body>
+</html>
