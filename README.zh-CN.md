@@ -131,6 +131,19 @@ GitHub Release 发布，对应一个可复现的数据快照。
 7. U.S. Bureau of Labor Statistics. *Census of Fatal Occupational Injuries (CFOI)*，2024（2026 年 2 月发布）。
 8. Bruls, M., Huizing, K., & van Wijk, J. J. "Squarified Treemaps." *Proceedings of the Joint Eurographics and IEEE TCVG Symposium on Visualization*, 33–42, 2000.（看板布局算法。）
 
+## 局限性
+
+- **L3–失业–能力这一环无法从数据识别**：截面中没有处于中等或高自动化水平的职业
+  （基线 L3 最大约 0.65），能力→自动化的响应无法拟合，桥接是显式假设。所有涉及
+  能力变化的结果都是**约定规则下的情景分析，而非拟合预测**。
+- **美国中心结构应用于全球市场**：全球就业基于美国职业分类，工资为美国 OEWS
+  水平应用于全世界。
+- **完美分选技能代理**（技能锚定来源职业）、**无岗位创造**、**局部均衡**
+  （产品需求外生）。
+- **能力评分粒度粗**：0–5 专家评分，微小差异不具意义。
+- 我们正在等待 ADI（Balam）的纵向新波次以直接识别 L3 响应。详见
+  [MODEL.zh-CN.md §6](model/MODEL.zh-CN.md) 与 [OOPS.zh-CN.md §9](oops/OOPS.zh-CN.md)。
+
 ## 引用
 
 如果您在研究中使用了本引擎、看板或数据，请引用：

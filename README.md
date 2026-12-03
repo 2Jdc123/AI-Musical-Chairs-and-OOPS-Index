@@ -144,6 +144,21 @@ as a versioned GitHub Release tied to a reproducible data snapshot.
 7. U.S. Bureau of Labor Statistics. *Census of Fatal Occupational Injuries (CFOI)*, 2024 (released February 2026).
 8. Bruls, M., Huizing, K., & van Wijk, J. J. "Squarified Treemaps." *Proceedings of the Joint Eurographics and IEEE TCVG Symposium on Visualization*, 33–42, 2000. (Dashboard layout algorithm.)
 
+## Limitations
+
+- **The L3–unemployment–capability link is not identified.** The cross-section contains
+  no occupation at intermediate or high automation (max baseline L3 ≈ 0.65), so the
+  capability→automation response cannot be fitted; the bridge is an explicit assumption.
+  All capability-change results are **scenario analysis under stated conventions,
+  not fitted predictions**.
+- **US-centric structures on a global market**: global employment uses a US-based
+  occupational classification; wages are US OEWS levels applied worldwide.
+- **Perfect-sorting skill proxy** (skills anchored to the occupation of origin),
+  **no job creation**, **partial equilibrium** (product demand exogenous).
+- **Coarse capability scores**: 0–5 expert ratings; small differences are not meaningful.
+- We are waiting for a longitudinal ADI (Balam) wave to identify the L3 response
+  directly. Details: [MODEL.md §6](model/MODEL.md) and [OOPS.md §9](oops/OOPS.md).
+
 ## Citation
 
 If you use this engine, the dashboard, or the data in your research, please cite:
