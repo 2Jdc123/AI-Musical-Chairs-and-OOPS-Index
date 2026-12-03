@@ -797,6 +797,9 @@ function toggleLang() {
   document.getElementById('modeBtn').title = T[lang].search;
   document.getElementById('resetBtn').title = T[lang].reset;
   document.getElementById('exportBtn').title = T[lang].export;
+  // 清空滚动条: 旧语言消息不再残留, 新消息按新语言生成
+  msgQueue = [];
+  document.getElementById('tickerTrack').innerHTML = '';
   buildControls();
   buildPicker();
   if (pickerGroup) selectGroup(pickerGroup);
