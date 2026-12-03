@@ -16,7 +16,7 @@ chairs disappear and everyone re-competes for those that remain: an AI shock des
 positions, displaced workers bid for surviving ones, wages adjust until the market
 clears, and every chain of moves must end with someone sitting down.
 
-**This project has two halves:**
+**This project has three parts:**
 
 - **The engine** (`engine/`, `model/`) — a zero-free-parameter model of the labor
   market: 403 occupations in a nine-dimension capability space, AI capability advancing
@@ -28,6 +28,9 @@ clears, and every chain of moves must end with someone sitting down.
   deliberately entertaining (treemap, injections, a silicon-based-life news ticker,
   and an ending). It builds intuition and travels well; a professionally-oriented
   analytical dashboard will follow as the analysis matures (see [oops/](oops/OOPS.md)).
+- **The OOPS Index** (`oops/`) — the index the engine is built to power: for every
+  occupation, how likely it is to survive to the end of the AI era, computed from the
+  engine's dynamics. Methodology: [OOPS.md](oops/OOPS.md); first edition awaits new data.
 
 ![The dashboard: 403 occupations, sized by live job counts, colored by wage](assets/dashboard.png)
 
