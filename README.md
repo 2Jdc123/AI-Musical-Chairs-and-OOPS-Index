@@ -16,6 +16,16 @@ chairs disappear and everyone re-competes for those that remain: an AI shock des
 positions, displaced workers bid for surviving ones, wages adjust until the market
 clears, and every chain of moves must end with someone sitting down.
 
+**This project has two halves:**
+
+- **The engine** (`engine/`, `model/`) — a serious, zero-free-parameter labor-market
+  model with full documentation, a 32-check verification suite, and a bit-for-bit
+  JavaScript↔Python parity harness. This is the academic core.
+- **The dashboard** (`docs/`) — a playable instrument built on the same engine,
+  deliberately entertaining (treemap, injections, a silicon-based-life news ticker,
+  and an ending). It builds intuition and travels well; a professionally-oriented
+  analytical dashboard will follow as the analysis matures (see [oops/](oops/OOPS.md)).
+
 ![The dashboard: 403 occupations, sized by live job counts, colored by wage](assets/dashboard.png)
 
 ## How it works
