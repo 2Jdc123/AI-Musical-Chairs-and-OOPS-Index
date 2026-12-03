@@ -132,6 +132,23 @@ body.picker-open #picker { display: flex; }
 .comp-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 230px; }
 .comp-pct { color: #9a9da5; font-variant-numeric: tabular-nums; }
 
+/* 开发者全灭弹窗 */
+#devModal {
+  position: fixed; inset: 0; z-index: 15; display: none;
+  flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(10,11,14,0.85);
+  opacity: 0; transition: opacity 0.8s; cursor: pointer;
+}
+#devModal.show { opacity: 1; }
+#devModalText {
+  color: #e8e8ea; font-size: 24px; font-weight: 600; letter-spacing: 1px;
+  max-width: 720px; padding: 0 32px; text-align: center; line-height: 1.8;
+}
+#devModalHint {
+  position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%);
+  color: #6a6d75; font-size: 12px; letter-spacing: 2px;
+}
+
 /* 全灭结局 */
 #end {
   position: fixed; inset: 0; z-index: 20; display: none; overflow: hidden;

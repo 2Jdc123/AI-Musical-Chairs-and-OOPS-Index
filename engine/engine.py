@@ -7,7 +7,7 @@
 API 契约 (看板/测试只依赖以下方法, 改内部实现不得改签名):
   Engine(pkl, table)
   l3(c) / _l3i(i, c)      技术可交付率 (桥接公式)
-  invert(targets, c_base) 反解AI能力
+  inject(state, i, x)   注入岗位替代: κ_i += x, c缺口按规则收缩
   init_state(c) -> state  从基线初始化市场状态
   apply_c(state, newC)    能力调整(椅子随L3增减)
   apply_shock(state, {i: frac})  直接消灭 frac*EMP 椅子
@@ -81,31 +81,17 @@ class Engine:
         cl = self.closure(c)
         return self.L3b + (1.0 - self.L3b) * cl
 
-    def invert(self, targets, c_base):
-        """反解: 从c_base出发单调上调AI能力, 使 targets={职业索引: 目标L3} 全部达标.
-        贪心选维(收益-2倍过冲惩罚), 步长由粗到细; 仍未达标的按覆盖公理直接全覆盖."""
-        c = np.array(c_base, float)
-        for st in [0.4, 0.2, 0.1, 0.05, 0.02]:
-            for _ in range(150):
-                worst, worst_gap = -1, 0.004
-                for i, t in targets.items():
-                    s = t - self._l3i(i, c)
-                    if s > worst_gap: worst, worst_gap = i, s
-                if worst < 0: break
-                cur, T = self._l3i(worst, c), targets[worst]
-                best_k, best_score = -1, 1e-6
-                for k in range(9):
-                    if c[k] >= 5: continue
-                    c2 = c.copy(); c2[k] = min(5, c[k] + st)
-                    nl = self._l3i(worst, c2)
-                    score = (min(nl, T) - cur) - 2 * max(0, nl - T)
-                    if score > best_score: best_score, best_k = score, k
-                if best_k < 0: break
-                c[best_k] = min(5, c[best_k] + st)
-        for i, t in targets.items():
-            if t - self._l3i(i, c) > 0.004:
-                c = np.maximum(c, np.minimum(self.D[i], 5))
-        return c
+    def inject(self, state, i, x):
+        """注入岗位替代: 职业i的覆盖进程 κ_i 精确增加 x (失业率+x%·EMP, L3+x·(1-L3b)).
+        c按"未满足维剩余缺口统一缩小 f = x/(1-κ_old)"更新, 已满足维停留不动.
+        c全局移动 -> 所有职业经桥接联动重算 (牵一发而动全身)."""
+        kap = self._closurei(i, state['c'])
+        f = min(1.0, x / max(1e-9, 1.0 - kap))
+        newC = state['c'].copy()
+        for k in range(9):
+            if newC[k] < self.D[i, k]:
+                newC[k] = self.D[i, k] - (1 - f) * (self.D[i, k] - newC[k])
+        return self.apply_c(state, newC)
 
     # c 依赖量: eff, sigma, omega, scoreM, defend, elig
     def compute_c(self, c):

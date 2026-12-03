@@ -7,7 +7,7 @@
 //     l3base:  l3base.json       {L3b:[403]}  Balam基线L3
 //   l3(c)            -> [403] 各职业技术可交付率
 //   l3one(i, c)      -> 单职业L3
-//   invert(targets, cBase) -> c   反解: targets={职业i: 目标L3}
+//   inject(state, i, x) -> {evicted, shocked}  注入替代: κ_i += x, c缺口按规则收缩
 //   initState(c)     -> state     从基线初始化市场状态
 //   applyC(state, newC)    -> {evicted, shocked}   能力调整(椅子随L3增减)
 //   applyShock(state, {i: frac}) -> {evicted, shocked} 直接消灭 frac*EMP 椅子
@@ -66,37 +66,19 @@ class Engine {
     return out;
   }
 
-  // 反解: 从cBase出发单调上调AI能力, 使 targets={职业i: 目标L3} 全部达标
-  // 贪心选维(收益-2倍过冲惩罚), 步长由粗到细; 仍未达标的按覆盖公理直接全覆盖
-  invert(targets, cBase) {
-    const c = cBase.slice();
-    for (const st of [0.4, 0.2, 0.1, 0.05, 0.02]) {
-      for (let iter = 0; iter < 150; iter++) {
-        let worst = -1, worstGap = 0.004;
-        for (const i in targets) {
-          const short = targets[i] - this.l3one(+i, c);
-          if (short > worstGap) { worstGap = short; worst = +i; }
-        }
-        if (worst < 0) break;
-        const cur = this.l3one(worst, c), T = targets[worst];
-        let bestK = -1, bestScore = 1e-6;
-        for (let k = 0; k < 9; k++) {
-          if (c[k] >= 5) continue;
-          const c2 = c.slice(); c2[k] = Math.min(5, c[k] + st);
-          const nl = this.l3one(worst, c2);
-          const score = (Math.min(nl, T) - cur) - 2 * Math.max(0, nl - T);
-          if (score > bestScore) { bestScore = score; bestK = k; }
-        }
-        if (bestK < 0) break;
-        c[bestK] = Math.min(5, c[bestK] + st);
+  // 注入岗位替代: 职业i的覆盖进程 κ_i 精确增加 x (失业率+x%·EMP, L3+x·(1-L3b))
+  // c按"未满足维剩余缺口统一缩小 f = x/(1-κ_old)"更新, 已满足维停留不动
+  // c全局移动 -> 所有职业经桥接联动重算 (牵一发而动全身)
+  inject(state, i, x) {
+    const kap = this.closureOne(i, state.c);
+    const f = Math.min(1, x / Math.max(1e-9, 1 - kap));
+    const newC = state.c.slice();
+    for (let k = 0; k < 9; k++) {
+      if (newC[k] < this.D[i][k]) {
+        newC[k] = this.D[i][k] - (1 - f) * (this.D[i][k] - newC[k]);
       }
     }
-    for (const i in targets) {
-      if (targets[i] - this.l3one(+i, c) > 0.004) {
-        for (let k = 0; k < 9; k++) if (c[k] < this.D[i][k]) c[k] = Math.min(5, this.D[i][k]);
-      }
-    }
-    return c;
+    return this.applyC(state, newC);
   }
 
   // c 依赖量: eff, sigma, omega, scoreM, defend, elig

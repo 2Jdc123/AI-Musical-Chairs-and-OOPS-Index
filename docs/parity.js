@@ -22,11 +22,9 @@ out.shock = {
   mismatch: st.mismatch.map(b => eng.codes[b]),
 };
 
-// 2. 注入会计师+20% (反解能力并applyC)
-const tgt = {}; tgt[A] = Math.min(1, eng.l3one(A, st.c) + 0.2);
-const cNew = eng.invert(tgt, st.c);
-out.invert = { c: cNew.map(x => +x.toFixed(2)), l3A: +eng.l3one(A, cNew).toFixed(4) };
-eng.applyC(st, cNew);
+// 2. 注入会计师+20% (κ_A += 0.2, c缺口按规则收缩)
+eng.inject(st, A, 0.2);
+out.inject = { c: st.c.map(x => +x.toFixed(2)), l3A: +eng.l3one(A, st.c).toFixed(4), kapA: +eng.closureOne(A, st.c).toFixed(4) };
 const h2 = eng.step(st);
 out.applyC = { pool: +eng._poolTotal(st.pool).toFixed(2), chairs: +eng._sum(st.chairs).toFixed(2), rounds: h2.length, mismatch: st.mismatch.map(b => eng.codes[b]) };
 

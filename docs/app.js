@@ -29,7 +29,7 @@ const T = {
     search: '检索', reset: '重置', export: '导出数据',
     refill: '失业再就业', promo: '晋升', displace: '挤占', recomp: '重竞聘',
     jobs: '岗位数量', wage: '薪资', origins: '来源构成', noflow: '本轮无流动',
-    req: '能力需求', inj: '失业注入',
+    req: '能力需求', inj: '替代注入',
     reqd: '职业要求', incb: '在职(人+AI)', ai: 'AI',
     dimsShort: ['语言','社会','解决','创造','元认','知识','视觉','操作','机器'],
     msg: {
@@ -38,7 +38,7 @@ const T = {
       deadN: n => `观测：${n} 个职业被硅基生命整体接管`,
       warn50: (t, p) => `预警：${t} 的 L3 已达 ${p}%，硅基生命可接管其半数工作`,
       warn80: (t, p) => `预警：${t} 的 L3 已达 ${p}%，仅余少数工作人类可做`,
-      invert: (t, r, dim, v) => `记录：为让 ${t} 再失业 ${r}，AI 将${dim}提升至 ${v}`,
+      invert: (t, r, dim, v) => `记录：${t} 的岗位替代率累计 ${r}，AI 将${dim}提升至 ${v}`,
       flow: (n, a, b) => `注：${n}名${a}正在与${b}竞争岗位`,
       pred: (a, b) => `注：前${a}正在挤占${b}的岗位`,
       grp: (g, p) => `预警：${g}行业整体 L3 已达 ${p}%`,
@@ -48,6 +48,7 @@ const T = {
       longingN: n => `另有 ${n} 个职业各有超 500 万人失业`,
       maxed: dim => `记录：AI 的${dim}已达上限，人类在此维度再无优势`,
       devTaken: '观测：硅基生命取代了所有自己的开发者，开始自我进化',
+      devHint: '点击继续',
       end: '终局：硅基生命接管了所有工作',
     },
     end: 'Oops——我们一不小心来到了硅基时代',
@@ -61,7 +62,7 @@ const T = {
     search: 'Search', reset: 'Reset', export: 'Export data',
     refill: 'Rehire', promo: 'Promotion', displace: 'Displacement', recomp: 'Recompetition',
     jobs: 'Jobs', wage: 'Wage', origins: 'Origins', noflow: 'No flows this round',
-    req: 'Capability requirements', inj: 'Inject',
+    req: 'Capability requirements', inj: 'Replace',
     reqd: 'Required', incb: 'Incumbents+AI', ai: 'AI',
     dimsShort: ['Lang','Soc','Solve','Creat','Meta','Know','Vis','Man','Mach'],
     msg: {
@@ -70,7 +71,7 @@ const T = {
       deadN: n => `Observed: ${n} occupations fully taken over by silicon-based life`,
       warn50: (t, p) => `Warning: ${t} L3 reached ${p}% — half of the work now delegable`,
       warn80: (t, p) => `Warning: ${t} L3 reached ${p}% — little left for humans`,
-      invert: (t, r, dim, v) => `Logged: to displace ${r} more of ${t}, AI raised ${dim} to ${v}`,
+      invert: (t, r, dim, v) => `Logged: ${t} replacement rate now ${r}; AI raised ${dim} to ${v}`,
       flow: (n, a, b) => `Note: ${n} former ${a} now competing with ${b} for jobs`,
       pred: (a, b) => `Note: former ${a} displacing ${b}`,
       grp: (g, p) => `Warning: ${g} group L3 reached ${p}%`,
@@ -80,6 +81,7 @@ const T = {
       longingN: n => `${n} more occupations each have over 5M unemployed`,
       maxed: dim => `Logged: AI ${dim} maxed out — humans hold no edge in this dimension`,
       devTaken: 'Observed: silicon-based life has replaced all of its own developers and begun self-evolution',
+      devHint: 'click to continue',
       end: 'Terminal: silicon-based life has taken every job',
     },
     end: "Oops — we've accidentally arrived at the silicon age",
@@ -89,7 +91,7 @@ const T = {
   }
 };
 const GROUPS = ['1','2','3','4','5','6','7','8','9'];
-const APP_VERSION = '22';
+const APP_VERSION = '23';
 // AI开发者职业(ISCO): 取代全部即触发"自我进化"事件
 const DEV_OCCS = ['1330','2511','2512','2513','2514','2521','2522','2523','3511','3512','3513','3514'];
 
@@ -154,6 +156,8 @@ function reset() {
   runId++;
   msgQueue = [];
   operations = [];
+  const dm = document.getElementById('devModal');
+  dm.classList.remove('show'); dm.style.display = 'none';
   const track = document.getElementById('tickerTrack');
   track.innerHTML = '';
   document.getElementById('ticker').classList.remove('on');
@@ -296,6 +300,22 @@ function toggleMute() {
   else if (bgm1Played && bgm1 && !bgm1.ended) { bgm1.play().catch(() => {}); fadeTo(bgm1, 0.25); }
 }
 
+// 开发者全灭弹窗: 硅基生命开始自我进化 (点击或6秒后消失)
+function showDevModal() {
+  const m = document.getElementById('devModal');
+  document.getElementById('devModalText').textContent = T[lang].msg.devTaken;
+  document.getElementById('devModalHint').textContent = T[lang].msg.devHint;
+  m.style.display = 'flex';
+  requestAnimationFrame(() => m.classList.add('show'));
+  const dismiss = () => {
+    m.classList.remove('show');
+    setTimeout(() => { m.style.display = 'none'; }, 800);
+  };
+  m.onclick = dismiss;
+  clearTimeout(showDevModal._t);
+  showDevModal._t = setTimeout(dismiss, 6000);
+}
+
 // 调整后生成消息: 按优先级排序, 单次最多5条
 function emitMessages(meta, pCh, pL3, pC, pShare, pPool, hist) {
   const M = T[lang].msg;
@@ -316,6 +336,7 @@ function emitMessages(meta, pCh, pL3, pC, pShare, pPool, hist) {
   const devPrev = DEV_OCCS.every(c => pCh[eng.idx[c]] < 1);
   if (devNow && !devPrev) {
     msgs.push({ p: 0, html: M.devTaken });
+    showDevModal();
     bgmAmbient();
   }
   // 总量/反解
@@ -525,11 +546,12 @@ function buildRecap() {
 
 function rollCredits() {
   const stage = document.getElementById('endStage');
+  const note = document.getElementById('endNote');
   const myRun = runId;
-  // 独白并入滚动内容, 从底部向上滚
-  stage.prepend(document.getElementById('endNote'));
+  // 从独白当前位置无缝起滚(不跳变, 只滚一遍)
+  const startY = note.getBoundingClientRect().top;
+  stage.prepend(note);
   stage.classList.add('rolling');
-  const startY = window.innerHeight;
   const endY = -(stage.scrollHeight + 40);
   // 滚动时长 = bgm2剩余时长 (对齐音乐结束); 元数据未就绪时用实测值134.4s
   const elapsed = bgmStartT ? (performance.now() - bgmStartT) / 1000 : 0;
@@ -923,14 +945,14 @@ function openPop(i) {
   drawPop();
 }
 
-// 注入失业(面板与检索面板共用), 封顶100%
+// 注入岗位替代(面板与检索面板共用), 替代率封顶100%
+// 规则: κ_i += x, 未满足维缺口统一缩小, 已满足维不动; c全局移动, 全市场联动
 function injectOcc(i) {
   if (ended) return;
   if ((injectMap[i] || 0) >= 1) return;
   injectMap[i] = Math.min(1, (injectMap[i] || 0) + 0.1);
   queueAdjust(`${ttl(i)} +10%`, () => {
-    const tgt = {}; tgt[i] = Math.min(1, eng.l3one(i, state.c) + 0.1);
-    eng.applyC(state, eng.invert(tgt, state.c));
+    eng.inject(state, i, 0.1);
   }, { kind: 'inject', occ: i, rate: Math.round(injectMap[i] * 100) + '%' });
   if (popOcc === i) drawPop();
   if (pickerGroup) selectGroup(pickerGroup);
@@ -967,7 +989,7 @@ function drawPop() {
     `<span><i style="background:#4a7dbf"></i>${T[lang].reqd}</span>` +
     (totI > 1e-9 ? `<span><i style="background:#ff9500"></i>${T[lang].incb}</span>` : '') +
     `<span><i style="background:#ff3b30"></i>${T[lang].ai}</span>`;
-  // 失业注入
+  // 替代注入
   const rate = Math.round((injectMap[i] || 0) * 100);
   const injEl = document.getElementById('popInj');
   injEl.innerHTML = `<span class="inj-label">${T[lang].inj}</span><span class="irate">${rate}%</span>`;

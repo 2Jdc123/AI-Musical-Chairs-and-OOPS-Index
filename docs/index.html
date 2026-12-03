@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>市场演化</title>
-<link rel="stylesheet" href="style.css?v=22">
+<link rel="stylesheet" href="style.css?v=23">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -38,6 +38,10 @@
   <div class="ch-label" id="compLabel"></div>
   <div id="compList"></div>
 </div>
+<div id="devModal">
+  <div id="devModalText"></div>
+  <div id="devModalHint"></div>
+</div>
 <div id="end">
   <div id="endText"></div>
   <div id="endNote"></div>
@@ -63,7 +67,7 @@ window.onunhandledrejection = function(e) {
   document.getElementById('pool').textContent = 'REJ: ' + (e.reason && e.reason.message || e.reason);
 };
 </script>
-<script src="engine.js?v=22"></script>
-<script src="app.js?v=22"></script>
+<script src="engine.js?v=23"></script>
+<script src="app.js?v=23"></script>
 </body>
 </html>

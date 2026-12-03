@@ -113,13 +113,29 @@ eng.apply_shock(st, {P: 0.10}); eng.step(st)
 check("状态延续(工资不重置)", not np.allclose(st['w'], eng.wage0), "工资保持演化结果")
 check("状态延续(失业累计)", sum(st['pool'].values()) > pool_after_first,
       f"{pool_after_first/1e6:.3f}M → {sum(st['pool'].values())/1e6:.3f}M")
-check("能力连续(apply_c)", True, "")
+# 注入规则: κ_i 精确 += x, 直接效应(职业i岗位)精确 = x·EMP_i, L3 = L3b + (1-L3b)(κ+x)
+# 注: c全局移动, 其它职业经桥接联动消灭(牵一发而动全身), 故总失业池增量 >> 直接效应
 st2 = fresh()
-tgt = {P: min(1, eng._l3i(P, eng.C0) + 0.3)}
-c_new = eng.invert(tgt, st2['c'])
-eng.apply_c(st2, c_new); eng.step(st2)
-check("apply_c后守恒", abs(sum(st2['held']) + sum(st2['pool'].values()) - eng.EMPsum) < 1, "")
-check("apply_c命中目标L3", abs(eng._l3i(P, st2['c']) - tgt[P]) < 0.01, f"目标{tgt[P]:.3f} 实际{eng._l3i(P, st2['c']):.3f}")
+k0 = eng._closurei(P, st2['c'])
+chairsP0 = st2['chairs'][P]
+pool0 = sum(st2['pool'].values())
+eng.inject(st2, P, 0.3)
+k1 = eng._closurei(P, st2['c'])
+check("注入后κ精确+x", abs(k1 - k0 - 0.3) < 1e-9, f"κ {k0:.3f} → {k1:.3f}")
+check("注入直接效应=x·EMP(职业i岗位)", abs((chairsP0 - st2['chairs'][P]) - 0.3 * eng.EMP[P]) < 1,
+      f"程序员岗位 -{(chairsP0 - st2['chairs'][P])/1e6:.3f}M = 0.3×{eng.EMP[P]/1e6:.2f}M")
+check("全局联动(总失业>直接效应)", sum(st2['pool'].values()) - pool0 > 0.3 * eng.EMP[P],
+      f"总失业增量 {(sum(st2['pool'].values()) - pool0)/1e6:.1f}M (含其它职业联动)")
+l3_expect = eng.L3b[P] + (1 - eng.L3b[P]) * k1
+check("注入后L3=桥接值", abs(eng._l3i(P, st2['c']) - l3_expect) < 1e-9,
+      f"L3 {eng._l3i(P, st2['c']):.3f} (例: 基线20%时 +10%→28%)")
+eng.step(st2)
+check("inject后守恒", abs(sum(st2['held']) + sum(st2['pool'].values()) - eng.EMPsum) < 1, "")
+# 连续注入: 缺口复合缩小, κ线性累计
+eng.inject(st2, P, 0.2)
+check("连续注入κ累计", abs(eng._closurei(P, st2['c']) - k0 - 0.5) < 1e-9,
+      f"κ = {eng._closurei(P, st2['c']):.3f} (0.3+0.2)")
+check("连续注入L3线性", abs(eng._l3i(P, st2['c']) - (eng.L3b[P] + (1 - eng.L3b[P]) * (k0 + 0.5))) < 1e-9, "")
 
 print("\n" + "="*60)
 print("10. 事件流 (类型标签齐全)")
@@ -130,8 +146,7 @@ types = set(f[3] for h in hist for f in h['flows'])
 check("含displace事件", 'displace' in types, f"类型: {sorted(types)}")
 check("快照字段齐全", all(k in hist[0] for k in ['round','held','w','flows','pool','chairs_total']), "")
 # 能力回落重开空位 -> refill事件
-c_hi = eng.invert({P: min(1, eng._l3i(P, eng.C0) + 0.3)}, st['c'])
-eng.apply_c(st, c_hi); eng.step(st)
+eng.inject(st, P, 0.3)
 eng.apply_c(st, eng.C0)
 hist2 = eng.step(st)
 types2 = set(f[3] for h in hist2 for f in h['flows'])
