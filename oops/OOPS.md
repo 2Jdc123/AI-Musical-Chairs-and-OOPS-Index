@@ -8,17 +8,17 @@
 
 ## 1. Motivation
 
-The labor-market engine is an **iterated model**: a shock enters, and the market re-allocates over multiple rounds — bidding, displacement, wage adjustment — until it settles. Existing AI-exposure indices are static snapshots of one round that never happens again. OOPS is built to exploit the iterated structure directly: it measures each occupation's **competitiveness as a functional of the market-state trajectory**, tracks it across rounds, and reads the terminal value at the steady state.
+The labor-market engine is an **iterated model**: a shock enters, and the market re-allocates over multiple rounds of bidding, displacement, and wage adjustment, until it settles. Existing AI-exposure indices are static snapshots of one round that never happens again. OOPS is built to exploit the iterated structure directly: it measures each occupation's **competitiveness as a functional of the market-state trajectory**, tracks it across rounds, and reads the terminal value at the steady state.
 
 Three requirements follow:
 
 1. **Dynamic**: competitiveness evolves over rounds, not fixed at publication.
-2. **Structural**: every ingredient is read from the engine's state — tournament scores, origin composition, wage tâtonnement — not from external ratings.
+2. **Structural**: every ingredient is read from the engine's state: tournament scores, origin composition, wage tâtonnement, not from external ratings.
 3. **Attributable**: a competitiveness change must decompose into technology, competition, and price layers.
 
 ## 2. The market as a dynamical system
 
-**State.** At round $r$: $x_r = (H_r, W_r, P_r, M_r)$ — incumbency $H_r \in \mathbb{R}_+^n$, wages $W_r \in \mathbb{R}_+^n$, unemployment pool $P_r = \{a \mapsto p_a\}$, and the origin-composition matrix $M_r = (\mathrm{comp}[i][o])$ with $\sum_o \mathrm{comp}[i][o] = H_{i,r}$.
+**State.** At round $r$: $x_r = (H_r, W_r, P_r, M_r)$: incumbency $H_r \in \mathbb{R}_+^n$, wages $W_r \in \mathbb{R}_+^n$, unemployment pool $P_r = \{a \mapsto p_a\}$, and the origin-composition matrix $M_r = (\mathrm{comp}[i][o])$ with $\sum_o \mathrm{comp}[i][o] = H_{i,r}$.
 
 **Transition.** $x_{r+1} = F(x_r, c_r)$, the engine's round map (rules R1–R9: eligibility gate, scarcity-weighted tournaments, displacement defense, wage tâtonnement, closed chains). Capability $c_r$ evolves on a stated path $c_r = c(r)$.
 
@@ -52,13 +52,13 @@ the mass of challengers the occupation repels over the total challenger mass. De
 
 $$\tau_i(r) = \kappa_i(c_r) \in [0,1]$$
 
-the coverage progress of AI over occupation $i$'s requirements (MODEL.md §3). $1 - \tau_i$ is the surviving share of the job itself. Note the pipeline role of L2: the ADI augmentable share $A_i^0$ does not enter $\mathcal{C}_i$ directly — it governs how fast $\tau_i$ will grow along the path (§7).
+the coverage progress of AI over occupation $i$'s requirements (MODEL.md §3). $1 - \tau_i$ is the surviving share of the job itself. Note the pipeline role of L2: the ADI augmentable share $A_i^0$ does not enter $\mathcal{C}_i$ directly; it governs how fast $\tau_i$ will grow along the path (§7).
 
 ### 3.4 Wage premium $\pi_i(r)$
 
 $$\pi_i(r) = \ln w_i(r) - \frac{1}{n}\sum_{j=1}^{n} \ln w_j(r)$$
 
-the occupation's log-wage position relative to the market mean, under the tâtonnement rule (R7). A rising premium means the market is bidding the occupation up — vacancies persist and applicants are scarce; a falling premium means excess competition.
+the occupation's log-wage position relative to the market mean, under the tâtonnement rule (R7). A rising premium means the market is bidding the occupation up: vacancies persist and applicants are scarce; a falling premium means excess competition.
 
 ### 3.5 Net attraction $\varphi_i(r)$
 
@@ -109,11 +109,11 @@ The ADI augmentable share $A_i^0$ (field `adi_l2`) enters as the **pressure deri
 
 ## 9. Current status and data dependencies
 
-**Computable today**: the full functional $\mathcal{C}_i$ and its trajectories — every factor is read from the engine state; the L2 pipeline indicator $A_i^0$.
+**Computable today**: the full functional $\mathcal{C}_i$ and its trajectories: every factor is read from the engine state; the L2 pipeline indicator $A_i^0$.
 
 **Not yet computable**: the conversion of delegability into *realized* unemployment over time. The cross-section contains no occupation at intermediate or high automation ($\max_i L_i^0 \approx 0.65$), so the L3→unemployment elasticity cannot be fitted; the engine uses $\lambda = 1$ by construction, and the capability bridge is an explicit assumption (MODEL.md §6.1).
 
-**What we are waiting for**: a longitudinal ADI (Balam) wave — re-measured L1/L2/L3 as frontier AI advances. Two or more waves identify the pressure path $\tau_i(t)$ directly: which dimensions' growth converts L2 into L3, at what rate, with what heterogeneity. Then trajectories become forecasts rather than scenarios.
+**What we are waiting for**: a longitudinal ADI (Balam) wave: re-measured L1/L2/L3 as frontier AI advances. Two or more waves identify the pressure path $\tau_i(t)$ directly: which dimensions' growth converts L2 into L3, at what rate, with what heterogeneity. Then trajectories become forecasts rather than scenarios.
 
 Until then, any published OOPS numbers are **scenario analysis under stated conventions, not fitted predictions**.
 

@@ -2,7 +2,7 @@
 
 *A capability-space assignment model of the labor market under AI progress. Zero free parameters: the model consists of conditions (logical rules) and quantities (computed from data).*
 
-This document describes the model, the data pipeline that feeds it, and — just as importantly — its limitations and the data we are waiting for. 中文版本见 [MODEL.zh-CN.md](MODEL.zh-CN.md). LaTeX paper source: `model_en.tex`.
+This document describes the model, the data pipeline that feeds it, and, just as importantly, its limitations and the data we are waiting for. 中文版本见 [MODEL.zh-CN.md](MODEL.zh-CN.md). LaTeX paper source: `model_en.tex`.
 
 ---
 
@@ -19,13 +19,13 @@ The model is built from four public research datasets, linked through a chain of
 ### 1.2 Baseline automation (L3) and global employment — Balam / ADI
 
 - **Source**: Balam Labs, *The Delegation Divide: An Open Index of AI-Agent Delegability across Occupations and Countries* (ADI, 2026).
-- **Contributions used**: (i) task-level automation assessments — 18,796 tasks rated on automation levels L1/L2/L3, aggregated to each occupation's **baseline technical delegability** $L_i^0$ (the L3 share); (ii) **global employment estimates** per ISCO occupation (`empleo_mundial`); (iii) the O\*NET-2019 ↔ ISCO-08 bridge used in §1.4.
+- **Contributions used**: (i) task-level automation assessments: 18,796 tasks rated on automation levels L1/L2/L3, aggregated to each occupation's **baseline technical delegability** $L_i^0$ (the L3 share); (ii) **global employment estimates** per ISCO occupation (`empleo_mundial`); (iii) the O\*NET-2019 ↔ ISCO-08 bridge used in §1.4.
 - **Why ADI employment instead of our own estimate**: we initially built a global employment estimate ourselves (ILO two-digit totals × US within-group shares, in the spirit of the WEF *Rise of Global Digital Jobs 2024* report, p.15 [8]). We adopted ADI's figures instead, as they are constructed with an authoritative, documented methodology and are directly consistent with the L3 assessments. ADI's employment is global but rests on a US-based occupational classification; this is a known structural assumption (§6).
 - **Processing**: L3 shares anchored per occupation; employments used as $N_i$.
 
 ### 1.3 Wages and access barriers — BLS
 
-- **Wages**: U.S. BLS OEWS (May 2024), mean annual wage, mapped SOC → ISCO-08. **US wage levels are applied to the global labor market** — a strong structural assumption (§6).
+- **Wages**: U.S. BLS OEWS (May 2024), mean annual wage, mapped SOC → ISCO-08. **US wage levels are applied to the global labor market**. A strong structural assumption (§6).
 - **Access barrier** $B_i$: the barrier scores in the research table, used only to exempt high-barrier occupations from displacement (rule R4).
 
 ### 1.4 The crosswalk chain
@@ -63,7 +63,7 @@ $$L_i(c) = L_i^0 + (1 - L_i^0)\,\kappa_i(c).$$
 
 At $c = c_0$: $L_i = L_i^0$ (anchored to ADI's measurement). At full coverage ($\kappa_i = 1$): $L_i = 1$ (axiom).
 
-**Position destruction.** $E_i(c) = \kappa_i(c) \cdot N_i$ — zero at baseline, complete at full coverage.
+**Position destruction.** $E_i(c) = \kappa_i(c) \cdot N_i$: zero at baseline, complete at full coverage.
 
 **Why a bridge and not a fitted response surface.** We first attempted to *fit* $L_3 = f(\text{capability gap})$ on the 403 cross-sectional observations (gradient-boosted trees (Friedman 2001 [10]); then Nadaraya–Watson kernel regression (Nadaraya 1964; Watson 1964 [11]) with cross-validated bandwidth). Both fail for a fundamental reason, detailed in §6.1: the cross-section contains **no observations at intermediate or high automation levels** (max $L_i^0 \approx 0.65$, median $\approx 0$), and capability coverage is only weakly associated with realized task automation. The bridge is therefore an **explicit assumption**, not an estimate.
 
@@ -85,7 +85,7 @@ At $c = c_0$: $L_i = L_i^0$ (anchored to ADI's measurement). At full coverage ($
 
 **Definition (steady state).** $(h^*, p^*, w^*)$ with (i) $h_i^* = N_i - E_i$ for all $i$; (ii) no further mutually beneficial reallocation; (iii) $\sum_i p_i^* = \sum_i E_i$.
 
-**Proposition (stock conservation identity).** Under R8–R9, $\sum_i p_i = \sum_i E_i(c)$. An accounting identity by construction — it separates the technology-determined aggregate from the competition-determined distribution.
+**Proposition (stock conservation identity).** Under R8–R9, $\sum_i p_i = \sum_i E_i(c)$. An accounting identity by construction; it separates the technology-determined aggregate from the competition-determined distribution.
 
 **Existence.** Under the closed-chain rule, reallocation monotonically approaches the tournament equilibrium; a steady state is reached in finitely many rounds.
 
@@ -93,13 +93,13 @@ At $c = c_0$: $L_i = L_i^0$ (anchored to ADI's measurement). At full coverage ($
 
 ### 6.1 The L3–unemployment–AI-capability link is not identified (the central limitation)
 
-The model's key behavioral link — *how realized automation (L3) responds to AI capability growth* — **cannot be fitted from currently available data**:
+The model's key behavioral link, *how realized automation (L3) responds to AI capability growth*, **cannot be fitted from currently available data**:
 
-- The 403 cross-sectional observations cover only the **current** capability level. Observed $L_i^0$ has median ≈ 0.002, 75th percentile ≈ 0.028, maximum ≈ 0.65 — **no occupation is observed at intermediate or high automation**.
-- Across occupations, capability gaps explain only part of the L3 variation (correlations −0.3 to −0.5). Occupations almost fully covered by AI's current capabilities still show low task automation (e.g. cashiers: max gap 0.42, $L^0 = 3.5\%$) — **capability coverage ≠ task automation**, because the two datasets measure different constructs (expert-rated capability requirements vs. task-level automation assessment).
+- The 403 cross-sectional observations cover only the **current** capability level. Observed $L_i^0$ has median ≈ 0.002, 75th percentile ≈ 0.028, maximum ≈ 0.65, **no occupation is observed at intermediate or high automation**.
+- Across occupations, capability gaps explain only part of the L3 variation (correlations −0.3 to −0.5). Occupations almost fully covered by AI's current capabilities still show low task automation (e.g. cashiers: max gap 0.42, $L^0 = 3.5\%$). **capability coverage ≠ task automation**, because the two datasets measure different constructs (expert-rated capability requirements vs. task-level automation assessment).
 - Consequently, any counterfactual mapping from capability growth to L3 growth is an **extrapolation beyond the support of the data**. Our linear coverage bridge (§3) is the minimal explicit assumption; the GBM and kernel alternatives we tested either could not extrapolate at all (piecewise-constant staircases) or flattened to the cross-sectional mean.
 
-**What we are waiting for.** A **longitudinal wave of the ADI (Balam) assessment** — a re-measurement of task-level L1/L2/L3 shares as frontier AI capability advances. Two or more waves would, for the first time, identify the L3–capability response directly: which dimensions' improvements actually convert into task automation, at what rate, and with what cross-occupation heterogeneity. Until then, all results involving capability *changes* should be read as scenario analysis under the bridge assumption, not as fitted predictions.
+**What we are waiting for.** A **longitudinal wave of the ADI (Balam) assessment**: a re-measurement of task-level L1/L2/L3 shares as frontier AI capability advances. Two or more waves would, for the first time, identify the L3–capability response directly: which dimensions' improvements actually convert into task automation, at what rate, and with what cross-occupation heterogeneity. Until then, all results involving capability *changes* should be read as scenario analysis under the bridge assumption, not as fitted predictions.
 
 ### 6.2 Structural assumptions inherited from the data
 

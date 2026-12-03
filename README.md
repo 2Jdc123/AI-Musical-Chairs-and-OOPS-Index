@@ -18,24 +18,46 @@ clears, and every chain of moves must end with someone sitting down.
 
 ![The dashboard: 403 occupations, sized by live job counts, colored by wage](assets/dashboard.png)
 
-## What it does
+## How it works
 
-The engine answers three cascading questions:
+**Capability requirements and automation.** Every occupation has capability
+requirements (nine dimensions). The closer AI's capabilities approach an occupation's
+requirements, the higher the occupation's L3 automation rate. As automation rises,
+positions in each occupation keep shrinking.
 
-1. **Displacement** — which occupations lose positions as AI capability `c` advances
-   (coverage progress `κ_i(c)`, positions eliminated `E_i = κ_i(c) · N_i`)
-2. **Reallocation** — where the released workers flow, and which vacancies they can fill
-3. **Competition** — who wins the surviving chairs when incumbents and challengers bid
+**Re-competition of the displaced.** The displaced do not disappear. They enter the
+labor market and bid for the positions that remain. Competition proceeds round by round:
 
-The model has **zero free parameters** — only conditions (logic rules) and quantities
-(computed from data). Occupations live in a 9-dimensional capability space (OECD
-framework); AI is a vector in the same space.
+1. **Vacancies open.** All unfilled positions are open for bidding. The unemployed may
+   bid for any position, with no direction restriction.
+2. **Eligibility is a hard gate.** Every capability the position requires must be met by
+   the bidder plus AI assistance. Fail any one and you are out; strength in other
+   dimensions cannot compensate. A lawyer bidding to drive trucks fails on the three
+   physical dimensions and is out.
+3. **The scarce win.** Qualified bidders are scored by effective capability beyond the
+   job's requirements × the capability's importance to the job × its scarcity; the
+   highest score wins. Incumbents defend their chairs: a challenger must strictly
+   outscore the incumbent to take over; ties go to the incumbent.
+4. **Wages adjust.** Vacancies that no one can fill see wages rise round by round to
+   attract bidders; positions with excess bidders see wages fall. Wage changes reshape
+   the next round of bidding.
+5. **Chained refilling.** Whoever wins a new position vacates their old one, and it must
+   be refilled by an unemployed worker in the same round. Positions are never left
+   empty, and never destroyed except by automation.
+6. **Round-by-round convergence.** Each round changes wages, incumbency, and the
+   unemployment pool. This repeats until no one can improve their situation by moving,
+   and the market reaches a steady state.
+
+**Everything is connected.** AI's capability is globally shared. Any single dimension's
+improvement shrinks every occupation's capability gap at once; automation rates,
+positions, wages, and workforce composition are all recomputed. The model has **zero
+free parameters**: only conditions (logic rules) and quantities (computed from data).
 
 **Model documentation: [MODEL.md](model/MODEL.md) (English) · [MODEL.zh-CN.md](model/MODEL.zh-CN.md) (中文) · LaTeX source: `model_en.tex` / `model.tex`**
 
 ## The dashboard
 
-An interactive instrument for exploring the model — treemap of 403 occupations,
+An interactive instrument for exploring the model: treemap of 403 occupations,
 capability controls, injection, and a news ticker that narrates the market as a
 silicon-based-life takeover (with a matching soundtrack):
 
@@ -60,13 +82,13 @@ The dashboard is also deployed on GitHub Pages (see the link at the top of the r
 ## Thesis: AI doesn't just take jobs. It democratizes.
 
 Every capability dimension AI covers stops being scarce. The model encodes this
-literally: a worker's effective capability is `max(worker, AI)` — AI lifts everyone's
-floor — and the scarcity weight of each dimension falls as AI's supply of it grows.
+literally: a worker's effective capability is `max(worker, AI)`, so AI lifts everyone's
+floor, and the scarcity weight of each dimension falls as AI's supply of it grows.
 The premium that once came from *being one of the few who could* evaporates,
 dimension by dimension.
 
 What remains is a labor market where humans compete not on what they know, but on
-what AI still cannot do. Skill scarcity is not eroded gradually — it is fought over,
+what AI still cannot do. Skill scarcity is not eroded gradually; it is fought over,
 position by position, and the fighting is visible in the data: wages move, incumbents
 are displaced, and the origin of every chair changes hands.
 
@@ -76,7 +98,7 @@ This repository is the instrument for watching it happen.
 
 The long-term goal of this project is a dynamic labor-market model for the era of
 continuous AI-driven skill democratization. The current dashboard is deliberately
-playful — an instrument for building intuition. As the analysis matures
+playful, an instrument for building intuition. As the analysis matures
 (see [oops/](oops/OOPS.md)), we will design a dedicated, professionally-oriented
 analytical dashboard on top of the same engine.
 
@@ -108,7 +130,7 @@ The dashboard and the engine are fully interoperable: the browser runs a JavaScr
 mirror of the Python engine, verified bit-for-bit consistent (`docs/parity.js`). Both
 sides share a stable API contract (documented at the top of each engine file), so the
 engine, the dashboard, the documentation, and the data can each be updated
-independently — the parity suite and the 28-check test suite guard consistency
+independently. The parity suite and the 28-check test suite guard consistency
 across parts.
 
 ## What's in this repository
