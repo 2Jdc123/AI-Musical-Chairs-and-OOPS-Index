@@ -183,7 +183,6 @@ function reset() {
   animating = false;
   ended = false;
   popOcc = null;
-  injectMap = {};
   document.getElementById('end').style.display = 'none';
   document.getElementById('pop').style.display = 'none';
   document.getElementById('injlist').innerHTML = '';
@@ -341,7 +340,7 @@ function emitMessages(meta, pCh, pL3, pC, pShare, pPool, hist) {
   }
   // 总量/反解
   if (meta.kind === 'inject') {
-    msgs.push({ p: 3, html: M.invert(ttl(meta.occ), meta.rate, T[lang].dims[dimK], state.c[dimK].toFixed(1)) });
+    msgs.push({ p: 3, html: M.invert(ttl(meta.occ), Math.round(repRate(meta.occ)*100) + '%', T[lang].dims[dimK], state.c[dimK].toFixed(1)) });
   } else if (destroyed > 1 && dimK >= 0 && dimD > 0) {
     msgs.push({ p: 3, html: M.total(T[lang].dims[dimK], dimD, fmtN(destroyed)) });
   }
@@ -811,7 +810,7 @@ function toggleLang() {
 }
 
 // ---------------- 检索面板 ----------------
-let pickerGroup = null, selOcc = null, injectMap = {};
+let pickerGroup = null, selOcc = null;
 
 function togglePicker() {
   if (ended) return;
@@ -841,7 +840,7 @@ function selectGroup(g) {
   for (const i of items) {
     const d = document.createElement('div');
     d.className = 'o-item' + (i === selOcc ? ' on' : '');
-    d.innerHTML = `<span class="ocode">${eng.codes[i]}</span>${ttl(i)}<span class="orate">${injectMap[i] ? '+' + Math.round(injectMap[i]*100) + '%' : ''}</span>`;
+    d.innerHTML = `<span class="ocode">${eng.codes[i]}</span>${ttl(i)}<span class="orate">${repRate(i) > 0.001 ? Math.round(repRate(i)*100) + '%' : ''}</span>`;
     d.addEventListener('click', () => { selOcc = i; selectGroup(g); renderInjbox(); openPop(i); });
     ol.appendChild(d);
   }
@@ -855,12 +854,15 @@ function renderInjbox() {
   box.classList.add('has');
   const r = document.createElement('div');
   r.className = 'inj-row';
-  r.innerHTML = `<span>${ttl(selOcc)}</span><span class="irate">${Math.round((injectMap[selOcc]||0)*100)}%</span>`;
-  const b = document.createElement('button');
-  b.className = 'dim-btn'; b.style.width = 'auto'; b.style.padding = '0 8px';
-  b.textContent = '+10%';
-  b.addEventListener('click', () => injectOcc(selOcc));
-  r.appendChild(b);
+  const kap = repRate(selOcc);
+  r.innerHTML = `<span>${ttl(selOcc)}</span><span class="irate">${Math.round(kap*100)}%</span>`;
+  if (kap < 1 - 1e-9) {
+    const b = document.createElement('button');
+    b.className = 'dim-btn'; b.style.width = 'auto'; b.style.padding = '0 8px';
+    b.textContent = '+10%';
+    b.addEventListener('click', () => injectOcc(selOcc));
+    r.appendChild(b);
+  }
   list.appendChild(r);
 }
 
@@ -945,15 +947,18 @@ function openPop(i) {
   drawPop();
 }
 
-// 注入岗位替代(面板与检索面板共用), 替代率封顶100%
-// 规则: κ_i += x, 未满足维缺口统一缩小, 已满足维不动; c全局移动, 全市场联动
+// 替代率 = 实际覆盖进程κ (含全局联动, 非手动点击计数)
+function repRate(i) { return eng.closureOne(i, state.c); }
+
+// 注入岗位替代(面板与检索面板共用)
+// 规则: κ_i += x (封顶1: 已替代95% +10% -> 100%), 未满足维缺口统一缩小, 已满足维不动
 function injectOcc(i) {
   if (ended) return;
-  if ((injectMap[i] || 0) >= 1) return;
-  injectMap[i] = Math.min(1, (injectMap[i] || 0) + 0.1);
+  const kap = repRate(i);
+  if (kap >= 1 - 1e-9) return;   // 已完全替代, 不可再注入
   queueAdjust(`${ttl(i)} +10%`, () => {
     eng.inject(state, i, 0.1);
-  }, { kind: 'inject', occ: i, rate: Math.round(injectMap[i] * 100) + '%' });
+  }, { kind: 'inject', occ: i });
   if (popOcc === i) drawPop();
   if (pickerGroup) selectGroup(pickerGroup);
   renderInjbox();
@@ -989,15 +994,17 @@ function drawPop() {
     `<span><i style="background:#4a7dbf"></i>${T[lang].reqd}</span>` +
     (totI > 1e-9 ? `<span><i style="background:#ff9500"></i>${T[lang].incb}</span>` : '') +
     `<span><i style="background:#ff3b30"></i>${T[lang].ai}</span>`;
-  // 替代注入
-  const rate = Math.round((injectMap[i] || 0) * 100);
+  // 替代注入 (显示实际替代率κ, 完全替代后不再显示按钮)
+  const kap = repRate(i);
   const injEl = document.getElementById('popInj');
-  injEl.innerHTML = `<span class="inj-label">${T[lang].inj}</span><span class="irate">${rate}%</span>`;
-  const b = document.createElement('button');
-  b.className = 'dim-btn'; b.style.width = 'auto'; b.style.padding = '0 8px';
-  b.textContent = '+10%';
-  b.addEventListener('click', () => injectOcc(i));
-  injEl.appendChild(b);
+  injEl.innerHTML = `<span class="inj-label">${T[lang].inj}</span><span class="irate">${Math.round(kap*100)}%</span>`;
+  if (kap < 1 - 1e-9) {
+    const b = document.createElement('button');
+    b.className = 'dim-btn'; b.style.width = 'auto'; b.style.padding = '0 8px';
+    b.textContent = '+10%';
+    b.addEventListener('click', () => injectOcc(i));
+    injEl.appendChild(b);
+  }
   // 折线
   drawChart('chJobs', timeline.map(e => e.chairs[i]), v => fmtN(v));
   drawChart('chWage', timeline.map(e => e.w[i]), v => '$' + (v / 1000).toFixed(0) + 'k');
