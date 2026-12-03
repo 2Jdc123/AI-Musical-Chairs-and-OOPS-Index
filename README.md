@@ -197,6 +197,18 @@ as a versioned GitHub Release tied to a reproducible data snapshot.
 - We are waiting for a longitudinal ADI (Balam) wave to identify the L3 response
   directly. Details: [MODEL.md §6](model/MODEL.md) and [OOPS.md §9](oops/OOPS.md).
 
+## Contributing
+
+This project has open gaps, and contributions are welcome:
+
+- **Data**: longitudinal task-level automation measurements, updated employment and
+  wage data. The L3-to-unemployment link is waiting for new data to be identified.
+- **Research discussion**: the form of the L3–unemployment–capability response, tests
+  of the coverage-bridge assumption, the design of the OOPS Index. Open an Issue.
+- **Code**: improvements to the engine and dashboard. The Python and JavaScript
+  engines must stay bit-for-bit consistent; please run the test suite and the parity
+  check before submitting.
+
 ## Citation
 
 If you use this engine, the dashboard, or the data in your research, please cite:
