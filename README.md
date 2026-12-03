@@ -18,9 +18,12 @@ clears, and every chain of moves must end with someone sitting down.
 
 **This project has two halves:**
 
-- **The engine** (`engine/`, `model/`) — a serious, zero-free-parameter labor-market
-  model with full documentation, a 32-check verification suite, and a bit-for-bit
-  JavaScript↔Python parity harness. This is the academic core.
+- **The engine** (`engine/`, `model/`) — a zero-free-parameter model of the labor
+  market: 403 occupations in a nine-dimension capability space, AI capability advancing
+  against each occupation's requirements, positions disappearing as coverage grows, and
+  the displaced re-competing for surviving chairs round by round (hard eligibility
+  gates, scarcity-weighted bidding, displacement defense, wage adjustment) until the
+  market settles. Built on OECD, Balam/ADI, ILO, and BLS data.
 - **The dashboard** (`docs/`) — a playable instrument built on the same engine,
   deliberately entertaining (treemap, injections, a silicon-based-life news ticker,
   and an ending). It builds intuition and travels well; a professionally-oriented
