@@ -1011,13 +1011,16 @@ function drawPop() {
   // 折线
   drawChart('chJobs', timeline.map(e => e.chairs[i]), v => fmtN(v));
   drawChart('chWage', timeline.map(e => e.w[i]), v => '$' + (v / 1000).toFixed(0) + 'k');
-  // 来源构成 (过滤占比<0.1%的微量流动, 避免显示0.0%)
+  // 来源构成 (占比<0.1%的微量流动显示为 <0.1%)
   const comp = state.comp[i] || {};
   const tot = Object.values(comp).reduce((a, b) => a + b, 0);
-  const rows = Object.entries(comp).filter(([o, q]) => q / tot >= 0.001).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const rows = Object.entries(comp).sort((a, b) => b[1] - a[1]).slice(0, 5);
   document.getElementById('compList').innerHTML = tot > 1e-9
-    ? rows.map(([o, q]) =>
-        `<div class="comp-row"><span class="comp-name">${ttl(o)}</span><span class="comp-pct">${(q / tot * 100).toFixed(1)}%</span></div>`).join('')
+    ? rows.map(([o, q]) => {
+        const share = q / tot * 100;
+        const pct = share < 0.1 ? '&lt;0.1%' : share.toFixed(1) + '%';
+        return `<div class="comp-row"><span class="comp-name">${ttl(o)}</span><span class="comp-pct">${pct}</span></div>`;
+      }).join('')
     : '';
 }
 
