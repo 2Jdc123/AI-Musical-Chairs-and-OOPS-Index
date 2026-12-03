@@ -136,4 +136,4 @@ OOPS 是劳动力市场引擎（`engine/`）之上的读出层：引擎提供状
 5. Anthropic. *Anthropic Economic Index*（AEI），2025 起；另见 Massenkoff, M., & McCrory, P. "Labor Market Impacts of AI: A New Measure and Early Evidence." Anthropic, 2026 年 3 月。（实测暴露度指标。）
 6. Balam Labs. *The Delegation Divide*（ADI），2026。（基线 L3、L2 份额 `adi_l2` 及上述五个外部指标的来源。）
 7. OECD. *The OECD AI Exposure Measure: Mapping the OECD AI Capability Indicators to Occupations*. OECD Publishing, 2026.
-8. Jiang, R., & Song, C. *AI Musical Chairs: a labor market engine*（MODEL.zh-CN.md），2026。（底层引擎与能力桥接。）
+8. Jiang, R., & Song, D. *AI Musical Chairs: a labor market engine*（MODEL.zh-CN.md），2026。（底层引擎与能力桥接。）

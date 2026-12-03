@@ -5,7 +5,7 @@
 
 **A zero-free-parameter engine that simulates the chain reactions of AI shocks on the labor market.**
 
-**Authors**: Ruixi Jiang (姜睿曦), Chunni Song (宋椿泥)
+**Authors**: Ruixi Jiang (姜睿曦), Dorothy Song (宋椿泥)
 
 [中文 README](README.zh-CN.md)
 
@@ -204,7 +204,7 @@ If you use this engine, the dashboard, or the data in your research, please cite
 ```bibtex
 @misc{jiang2026aimusicalchairs,
   title  = {AI Musical Chairs: a labor market engine},
-  author = {Jiang, Ruixi and Song, Chunni},
+  author = {Jiang, Ruixi and Song, Dorothy},
   year   = {2026},
   note   = {Working paper and software},
   url    = {https://github.com/2Jdc123/AI-Musical-Chairs-and-OOPS-Index}

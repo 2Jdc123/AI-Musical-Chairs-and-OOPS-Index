@@ -2,7 +2,7 @@
 
 **一个零自由参数的劳动力市场引擎，模拟 AI 冲击在劳动力市场上的连锁反应。**
 
-**作者**：姜睿曦 (Ruixi Jiang)、宋椿泥 (Chunni Song)
+**作者**：姜睿曦 (Ruixi Jiang)、宋椿泥 (Dorothy Song)
 
 [English README](README.md)
 
@@ -178,7 +178,7 @@ GitHub Release 发布，对应一个可复现的数据快照。
 ```bibtex
 @misc{jiang2026aimusicalchairs,
   title  = {AI Musical Chairs: a labor market engine},
-  author = {Jiang, Ruixi and Song, Chunni},
+  author = {Jiang, Ruixi and Song, Dorothy},
   year   = {2026},
   note   = {Working paper and software},
   url    = {https://github.com/2Jdc123/AI-Musical-Chairs-and-OOPS-Index}

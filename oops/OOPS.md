@@ -123,7 +123,7 @@ OOPS is a read-out layer over the labor-market engine (`engine/`): the engine pr
 
 ---
 
-*Authors: Ruixi Jiang, Chunni Song. 2026. Working document; components will be versioned as data arrives.*
+*Authors: Ruixi Jiang, Dorothy Song. 2026. Working document; components will be versioned as data arrives.*
 
 ---
 
@@ -136,4 +136,4 @@ OOPS is a read-out layer over the labor-market engine (`engine/`): the engine pr
 5. Anthropic. *Anthropic Economic Index* (AEI), 2025– ; see also Massenkoff, M., & McCrory, P. "Labor Market Impacts of AI: A New Measure and Early Evidence." Anthropic, March 2026. (Observed-exposure measure.)
 6. Balam Labs. *The Delegation Divide* (ADI), 2026. (Source of baseline L3, L2 shares `adi_l2`, and the five external measures above.)
 7. OECD. *The OECD AI Exposure Measure: Mapping the OECD AI Capability Indicators to Occupations*. OECD Publishing, 2026.
-8. Jiang, R., & Song, C. *AI Musical Chairs: a labor market engine* (MODEL.md), 2026. (The underlying engine and the capability bridge.)
+8. Jiang, R., & Song, D. *AI Musical Chairs: a labor market engine* (MODEL.md), 2026. (The underlying engine and the capability bridge.)
